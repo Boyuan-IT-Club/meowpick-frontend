@@ -2,18 +2,22 @@
 
 ## 选择性合并
 
-默认分支是 `dev`。从最新 `origin/main` 建立独立功能分支，先向 `dev` 提 PR，验收通过后从同一功能分支向 `main` 提 PR。测试环境可以保留未上线的功能。禁止整条 dev 合入 main、把 dev 合回功能分支或创建发布分支。版本使用 Git 标签记录。
+按需求的主要目的选择分支前缀。新功能用 `feat`，缺陷修复用 `fix`，重构用 `refactor`，仅改文档用 `docs`，工程维护用 `chore`，性能优化用 `perf`，仅补测试用 `test`。同一需求在 Workspace 和涉及的业务仓库共用 `<type>/<change-id>`。前缀只用于 Git 分支，OpenSpec 和工作树目录沿用原 change ID。
+
+从最新 `origin/main` 建立独立功能分支，先向 `dev` 提 PR，验收通过后从同一功能分支向 `main` 提 PR。测试环境可以保留未上线的功能。禁止整条 dev 合入 main、把 dev 合回功能分支或创建发布分支。版本使用 Git 标签记录。
 
 ```sh
 git fetch origin dev main
-git switch -c feat/example --no-track origin/main
+type=fix  # 本例修复搜索翻页
+change=search-pagination
+git switch -c "$type/$change" --no-track origin/main
 # 完成开发、检查并提交
 git push -u origin HEAD
 gh pr create --base dev
 ```
 
 - 合入 dev 选择 **Create a merge commit**，保留功能提交。不要 squash、rebase 或提前删除源分支。
-- 遇到冲突或 GitHub 要求更新测试分支时，不要在功能分支上点 Update branch。另从最新 dev 建立 `integration/example`，合入功能分支并在此处理冲突，通过 PR 合入 dev。这个临时分支只能用于测试。
+- 遇到冲突或 GitHub 要求更新测试分支时，不要在功能分支上点 Update branch。另从最新 dev 建立 `integration/search-pagination`，合入功能分支并在此处理冲突，通过 PR 合入 dev。这个临时分支只能用于测试。
 - 验收通过后回到原始功能分支，执行 `gh pr create --base main`，写明验收环境、操作和结果。紧急修复同样必须先经过 dev。追加提交后要重新合入 dev。
 - main 检查要求最新提交已合入 dev，并拒绝 dev 本身和从 dev 拉出的分支。它不能证明功能已验收，由提交人和合并人确认。若先开了 main PR，合入 dev 后需重新运行检查。合并 main 时也选择 **Create a merge commit**，保留历史。
 
